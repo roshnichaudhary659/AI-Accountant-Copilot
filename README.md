@@ -70,4 +70,5 @@ Open `http://localhost:8501`.
 ## Notes
 
 - Runtime uploads, logs, virtual environments, caches, and local secrets are ignored by Git.
-- Commit an `.env.example` file if you want to share required environment variable names without exposing secrets.
+- Ensure the backend is running before starting the frontend.
+- If using AI features locally, verify that Ollama is running and the configured model has been downloaded.
