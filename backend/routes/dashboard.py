@@ -44,7 +44,7 @@ def json_safe_preview(df, limit=50):
 def chart_payload(title, fig):
     return {
         "title": title,
-        "figure": fig.to_json()
+        "figure": fig.to_json(),
     }
 
 
@@ -444,28 +444,51 @@ def build_executive_insights(profile, risks, quality, forecast):
 def build_monthly_trend(df, date_col, value_col, title, series_name):
     date_series = safe_series(df, date_col)
     value_series = safe_series(df, value_col)
+
     if date_series is None or value_series is None:
         return None
 
-    trend_df = pd.DataFrame({"period": date_series, "value": value_series})
-    trend_df["period"] = pd.to_datetime(trend_df["period"], errors="coerce")
-    trend_df["value"] = pd.to_numeric(trend_df["value"], errors="coerce")
+    trend_df = pd.DataFrame({
+        "period": date_series,
+        "value": value_series,
+    })
+
+    trend_df["period"] = pd.to_datetime(
+        trend_df["period"],
+        errors="coerce",
+    )
+
+    trend_df["value"] = pd.to_numeric(
+        trend_df["value"],
+        errors="coerce",
+    )
+
     trend_df = trend_df.dropna(subset=["period", "value"])
+
     if trend_df.empty:
         return None
 
-    trend_df["month"] = trend_df["period"].dt.to_period("M").dt.to_timestamp()
-    monthly = trend_df.groupby("month", as_index=False)["value"].sum().sort_values("month")
-    fig = px.area(
-        monthly,
-        x="month",
-        y="value",
-        title=title,
-        labels={"month": "Period", "value": series_name}
+    trend_df["month"] = (
+        trend_df["period"]
+        .dt.to_period("M")
+        .dt.to_timestamp()
     )
-    fig.update_traces(line_color="#0f766e", fillcolor="rgba(15,118,110,0.15)")
-    return chart_payload(title, fig)
 
+    monthly = (
+        trend_df.groupby("month", as_index=False)["value"]
+        .sum()
+        .sort_values("month")
+    )
+
+    return {
+        "title": title,
+        "chart_family": "time_series",
+        "series_name": series_name,
+        "data": {
+            "x": monthly["month"].dt.strftime("%Y-%m").tolist(),
+            "y": monthly["value"].round(2).tolist(),
+        },
+    }
 
 def build_category_breakdown(df, group_col, value_col, title):
     group_series = safe_series(df, group_col)

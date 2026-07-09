@@ -45,6 +45,7 @@ def render(dashboard=None):
         chart_key="revenue_trend",
         fallback_title="Revenue Trend",
         metric="Revenue",
+        chart_type=chart_type,
     )
 
     # =========================
@@ -57,6 +58,7 @@ def render(dashboard=None):
         chart_key="profit_trend",
         fallback_title="Profit Trend",
         metric="Profit",
+        chart_type=chart_type,
     )
 
     # =========================
@@ -69,6 +71,7 @@ def render(dashboard=None):
         chart_key="cash_flow_trend",
         fallback_title="Cash Flow Trend",
         metric="Cash Flow",
+        chart_type=chart_type,  
     )
 
     # =========================
@@ -81,6 +84,7 @@ def render(dashboard=None):
         chart_key="expense_breakdown",
         fallback_title="Expense Breakdown",
         metric="Expenses",
+        chart_type=chart_type,
     )
 
     # =========================
@@ -95,6 +99,7 @@ def render(dashboard=None):
             chart_key="sales_by_region",
             fallback_title="Sales by Region",
             metric="Revenue",
+            chart_type=chart_type,
         )
 
     with col2:
@@ -105,14 +110,16 @@ def render(dashboard=None):
             fallback_title="Top Customers",
             metric="Revenue",
             horizontal=True,
+            chart_type=chart_type,
         )
 
     with col3:
         st.subheader("Top Vendors")
         render_chart(
             dashboard,
-            chart_key="top_products",
+            chart_key="top_vendors",
             fallback_title="Top Vendors",
             metric="Spend",
             horizontal=True,
+            chart_type=chart_type,
         )

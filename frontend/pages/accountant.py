@@ -6,27 +6,72 @@ from services.chat_service import ask_accountant
 
 def render_message(message):
     role = message.get("role")
-    content = message.get("content", "")
+    content = message.get("content")
 
     if role == "user":
-        st.chat_message("user").markdown(content)
+        st.chat_message("user").markdown(str(content))
         return
 
     with st.chat_message("assistant"):
-        if message.get("type") == "table" and isinstance(message.get("data"), list):
-            st.dataframe(pd.DataFrame(message["data"]), use_container_width=True)
-        else:
-            st.markdown(str(content))
+
+        # Charts
+        if message.get("type") == "chart":
+            chart = message.get("data")
+
+            if chart:
+                df = pd.DataFrame(chart["data"])
+
+                if chart["type"] == "line_chart":
+                    st.line_chart(df.set_index(chart["x"]))
+
+                elif chart["type"] == "bar_chart":
+                    st.bar_chart(df.set_index(chart["x"]))
+
+            return
+
+        # Tables
+        if message.get("type") == "table":
+            data = message.get("data")
+
+            if isinstance(data, list):
+                st.dataframe(
+                    pd.DataFrame(data),
+                    use_container_width=True,
+                )
+            elif isinstance(data, dict):
+                st.dataframe(
+                    pd.DataFrame([data]),
+                    use_container_width=True,
+                )
+
+            return
+
+        # KPI Cards
+        if isinstance(content, dict):
+
+            cols = st.columns(len(content))
+
+            for i, (k, v) in enumerate(content.items()):
+                cols[i].metric(k, str(v))
+
+            return
+
+        # Normal text
+        st.markdown(str(content))
 
 
 def submit_question(question):
     clean_question = question.strip()
+
     if not clean_question:
         st.warning("Please enter a question.")
         return
 
     st.session_state.chat_history.append(
-        {"role": "user", "content": clean_question}
+        {
+            "role": "user",
+            "content": clean_question,
+        }
     )
 
     with st.spinner("Analyzing financial data..."):
@@ -35,69 +80,96 @@ def submit_question(question):
             question=clean_question,
         )
 
-    result = response.get("result", "")
+    result = response.get("result")
     response_type = response.get("type", "text")
 
-    if response_type == "table" and isinstance(result, list):
+    if response_type == "table":
         st.session_state.chat_history.append(
             {
                 "role": "assistant",
-                "content": "Here is the analysis table:",
                 "type": "table",
                 "data": result,
+                "content": "",
             }
         )
+
+    elif response_type == "chart":
+        st.session_state.chat_history.append(
+            {
+                "role": "assistant",
+                "type": "chart",
+                "data": result,
+                "content": "",
+            }
+        )
+
     else:
         st.session_state.chat_history.append(
             {
                 "role": "assistant",
-                "content": str(result),
                 "type": "text",
+                "content": result,
             }
         )
 
 
 def render(dashboard=None):
+
     st.title("AI Chat Assistant")
 
     if not st.session_state.get("file_id"):
         st.warning("Please upload a dataset first.")
         return
 
-    st.caption("Ask accounting, audit, tax, reconciliation, forecasting, or reporting questions about the uploaded data.")
+    st.caption(
+        "Ask accounting, audit, tax, reconciliation, forecasting, or reporting questions about the uploaded data."
+    )
 
     prompts = [
         "What is my total revenue?",
-        "Find duplicate transactions",
-        "What is my total expense?",
         "Estimate net profit",
-        "Show numeric summary",
-        "Which customer generated the highest sales?",
-        "How many rows are in this dataset?",
-        "List all columns",
+        "Generate Profit & Loss Statement",
+        "Generate Trial Balance",
+        "Generate Balance Sheet",
+        "Generate Cash Flow Statement",
+        "Generate CFO Report",
+        "Show Financial KPIs",
+        "Variance Analysis",
+        "Detect Duplicate Payments",
+        "Show High Value Transactions",
+        "Generate Fraud Score",
+        "Show Unusual Transactions",
+        "Generate Risk Summary",
+        "Find Weekend Transactions",
+        "Find Missing Descriptions",
     ]
 
     cols = st.columns(4)
+
     for index, prompt in enumerate(prompts):
-        if cols[index % 4].button(prompt, key=f"prompt_{index}", use_container_width=True):
+        if cols[index % 4].button(
+            prompt,
+            key=f"prompt_{index}",
+            use_container_width=True,
+        ):
             submit_question(prompt)
 
     st.divider()
 
-    chat_history = st.session_state.get("chat_history", [])
-    if not chat_history:
-        st.info("Your answers will appear here directly below each question.")
+    history = st.session_state.get("chat_history", [])
 
-    for message in chat_history[-20:]:
+    if not history:
+        st.info("Your answers will appear here.")
+
+    for message in history[-20:]:
         render_message(message)
 
     question = st.chat_input("Ask your AI Chartered Accountant...")
+
     if question:
         submit_question(question)
-        render_message({"role": "user", "content": question})
-        render_message(st.session_state.chat_history[-1])
+        st.rerun()
 
-    col1, col2 = st.columns([1, 5])
-    if col1.button("Clear Chat"):
+    if st.button("🗑 Clear Chat"):
         st.session_state.chat_history = []
         st.rerun()

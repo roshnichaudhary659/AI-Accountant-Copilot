@@ -1,10 +1,18 @@
 import json
+import traceback
+from unittest import result
 
 import pandas as pd
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 
 from core.config import MODEL_NAME, OLLAMA_BASE_URL
+from agents.tool_router import detect_tool
+from services.context_builder import build_context_text
+from services.finance_engine import run_calculation
+from services.utils.dataset_utils import dataset_summary
+
+
 
 llm = ChatOllama(
     model=MODEL_NAME,
@@ -14,33 +22,50 @@ llm = ChatOllama(
 )
 
 prompt = ChatPromptTemplate.from_template("""
-You are an expert AI Accountant Copilot for accountants, auditors, CFOs, and banking professionals.
+You are an expert AI Accountant Copilot for accountants, auditors, CFOs, controllers, and banking professionals.
 
-Dataset columns:
+Dataset Information
+-------------------
+File Name: {file_name}
+
+Columns:
 {columns}
 
-Dataset profile:
+Dataset Profile:
 - Rows: {rows}
-- Numeric columns: {numeric_columns}
-- File: {file_name}
+- Numeric Columns: {numeric_columns}
 
-User question:
-{question}
+Dataset Summary:
+{summary}
 
-Data sample:
+Dataset Sample (first few rows for reference only):
 {sample}
 
-Answer using accounting terminology. Reference the uploaded dataset.
-When explaining calculations, show your reasoning clearly.
-If audit or risk issues are relevant, mention them.
+User Question:
+{question}
+
+Instructions:
+- Always answer using the uploaded dataset.
+- Use accounting and financial terminology where appropriate.
+- Use the Dataset Summary to explain the overall dataset.
+- Use the Dataset Sample only to understand the data structure or answer row-level questions.
+- If the user asks to describe, summarize, or explain the dataset, provide:
+  * what the dataset represents
+  * number of rows and columns
+  * important financial columns
+  * data quality observations (missing values, duplicates if available)
+  * possible accounting or business use cases
+- Do NOT describe individual rows unless the user explicitly asks.
+- When calculations are requested, explain them clearly.
+- If audit, fraud, compliance, or financial risks are relevant, mention them.
 
 Return ONLY valid JSON:
+
 {{
   "type": "text | table | chart",
-  "result": "your answer (markdown allowed for text; JSON array of objects for table)"
+  "result": "your answer"
 }}
 """)
-
 chain = prompt | llm
 
 
@@ -80,89 +105,163 @@ def fallback_answer(question: str, df, file_name: str = "uploaded file"):
         "Ask about revenue, expenses, duplicates, or accounting issues."
     )
 
+def build_finance_prompt(question, analysis):
+    return f"""
+You are a Senior Financial Analyst and CFO advisor.
 
-def quick_accounting_answer(question: str, df, file_name: str = "uploaded file"):
-    question_lower = question.lower()
-    numeric = df.select_dtypes(include="number")
+The following values were already calculated by the analytics engine.
 
-    revenue_col = next((c for c in df.columns if "revenue" in str(c).lower() or "sales" in str(c).lower() or "income" in str(c).lower()), None)
-    expense_col = next((c for c in df.columns if "expense" in str(c).lower() or "cost" in str(c).lower() or "debit" in str(c).lower()), None)
-    profit_col = next((c for c in df.columns if "profit" in str(c).lower() or "net" in str(c).lower()), None)
-    customer_col = next((c for c in df.columns if "customer" in str(c).lower() or "client" in str(c).lower()), None)
+DO NOT recalculate anything.
+DO NOT estimate values.
+DO NOT explain the calculation process unless asked.
 
-    if any(term in question_lower for term in ["total revenue", "revenue", "sales"]) and revenue_col:
-        total = pd.to_numeric(df[revenue_col], errors="coerce").sum()
-        return {"type": "text", "result": f"Total revenue from `{revenue_col}` in {file_name}: {total:,.2f}."}
+Use the numbers exactly as provided.
 
-    if any(term in question_lower for term in ["total expense", "expenses", "cost"]) and expense_col:
-        total = pd.to_numeric(df[expense_col], errors="coerce").sum()
-        return {"type": "text", "result": f"Total expenses from `{expense_col}`: {total:,.2f}."}
+Question:
+{question}
 
-    if "profit" in question_lower:
-        if profit_col:
-            total = pd.to_numeric(df[profit_col], errors="coerce").sum()
-        elif revenue_col and expense_col:
-            total = pd.to_numeric(df[revenue_col], errors="coerce").sum() - pd.to_numeric(df[expense_col], errors="coerce").sum()
-        else:
-            total = None
-        if total is not None:
-            return {"type": "text", "result": f"Estimated net profit: {total:,.2f}."}
+Calculated Analysis:
 
-    if "duplicate" in question_lower:
-        count = int(df.duplicated().sum())
-        return {"type": "text", "result": f"Found {count} duplicate row(s). Review duplicates before posting journals, reconciliation, or audit sign-off."}
+{analysis}
 
-    if customer_col and revenue_col and any(term in question_lower for term in ["highest sales", "top customer", "customer generated"]):
-        grouped = df.groupby(customer_col)[revenue_col].sum().sort_values(ascending=False).head(10)
-        return {
-            "type": "table",
-            "result": [
-                {"customer": str(customer), "revenue": round(float(value), 2)}
-                for customer, value in grouped.items()
-            ],
-        }
+Write a professional response suitable for:
+- CFO
+- Accountant
+- Auditor
+- Banking Officer
 
-    if "column" in question_lower:
-        return {"type": "text", "result": f"Columns in {file_name}: {', '.join(map(str, df.columns))}."}
-
-    if "row" in question_lower or "how many" in question_lower:
-        return {"type": "text", "result": f"The dataset has {len(df):,} rows and {len(df.columns):,} columns."}
-
-    if "summary" in question_lower and not numeric.empty:
-        rows = numeric.describe().round(2).reset_index().rename(columns={"index": "metric"}).to_dict(orient="records")
-        return {"type": "table", "result": rows}
-
-    return None
-
-
+Be concise but insightful.
+"""
 def ask_agent(metadata, question: str, df, file_name: str = "uploaded file"):
     numeric_columns = list(df.select_dtypes(include="number").columns)
-    quick = quick_accounting_answer(question, df, file_name)
-    if quick:
-        return quick
+    
+    tool = detect_tool(question)
+    print("=" * 50)
+    print("Question:", question)
+    print("Detected tool:", tool)
+    print("=" * 50)
+    if tool == "summary":
+        summary = dataset_summary(df, file_name)
+
+        return {
+            "type": "text",
+            "result": (
+                f"Dataset **{summary['file_name']}** contains "
+                f"{summary['rows']:,} rows and "
+                f"{summary['columns']} columns.\n\n"
+                f"It includes {len(summary['numeric_columns'])} numeric columns "
+                f"and {len(summary['categorical_columns'])} categorical columns.\n\n"
+                f"Missing values: {summary['missing_values']}\n"
+                f"Duplicate rows: {summary['duplicate_rows']}."
+            ),
+        }
+    
+    calculation_tools = {
+            "total_revenue",
+            "total_expense",
+            "net_profit",
+            "profit_loss",
+            "trial_balance",
+            "balance_sheet",
+            "cash_flow",
+            "audit_summary",
+            "suspicious_transactions",
+            "weekend_transactions",
+            "missing_descriptions",
+            "kpis",
+            "variance",
+            "cfo_report",
+            "fraud_score",
+            "high_value_transactions",
+            "duplicate_payments",
+            "unusual_transactions",
+            "risk_summary",
+    }
+
+    if tool in calculation_tools:
+        print("Running calculation:", tool)
+
+        result = run_calculation(tool, df)
+       
+        print("Calculation result:")
+
+        print(result)
+        print(type(result))
+
+        if result is None:
+            return {
+                "type": "text",
+                "result": f"Unable to calculate {tool.replace('_', ' ')} from this dataset.",
+            }
+        if tool in {
+            "trial_balance",
+            "balance_sheet",
+            "cash_flow",
+            "high_value_transactions",
+            "duplicate_payments",
+            "unusual_transactions",
+            "suspicious_transactions",
+            "weekend_transactions",
+            "missing_descriptions",
+        }:
+            return {
+                "type": "table",
+                "result": result,
+            }
+
+        if tool == "profit_loss":
+            return {
+                "type": "text",
+                "result": result,
+            }
+
+        response = llm.invoke(
+            build_finance_prompt(
+                question,
+                json.dumps(result, indent=2),
+            )
+        )
+
+        return {
+            "type": "text",
+            "result": response.content.strip(),
+        }
 
     try:
+        context = build_context_text(df, file_name)
+
         response = chain.invoke({
             "columns": metadata["columns"],
             "rows": len(df),
             "numeric_columns": ", ".join(numeric_columns) or "none",
             "file_name": file_name,
             "question": question,
-            "sample": df.head(15).to_string(),
+            "summary": context,
+            "sample": df.head(8).to_csv(index=False),
         })
 
         content = response.content.strip()
+
         try:
             parsed = json.loads(content)
+
             if isinstance(parsed, dict) and "type" in parsed and "result" in parsed:
                 return parsed
+            
         except json.JSONDecodeError:
-            pass
-
-        return {"type": "text", "result": content}
-
+            return {
+                "type": "text", 
+                "result": content,
+            }
+        return {
+            "type": "text",
+            "result": content,
+        }
+    
     except Exception as exc:
-        print(f"Ollama request failed: {exc}")
+        print("========== OLLAMA ERROR ==========")
+        traceback.print_exc()
+        print("==================================")
         return {
             "type": "text",
             "result": fallback_answer(question, df, file_name),

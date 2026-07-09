@@ -16,7 +16,6 @@ app = FastAPI(title="AI Accountant Copilot")
 def health():
     return {"status": "ok"}
 
-
 app.include_router(upload_router)
 app.include_router(chat_router)
 app.include_router(dashboard_router)

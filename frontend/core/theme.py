@@ -114,17 +114,49 @@ def apply_theme():
             background-color: {colors['input_bg']} !important;
         }}
 
-        /* =========================
-           SELECTBOXES
+       /* =========================
+        SELECTBOXES
         ========================= */
+
+        [data-testid="stSelectbox"] > div {{
+            color: {colors['text']} !important;
+        }}
+
+        [data-testid="stSelectbox"] label {{
+            color: {colors['text']} !important;
+            opacity: 1 !important;
+            font-weight: 600 !important;
+        }}
+
+        div[data-baseweb="select"] {{
+            color: {colors['text']} !important;
+        }}
 
         div[data-baseweb="select"] > div {{
             background-color: {colors['input_bg']} !important;
             border: 1px solid {colors['border']} !important;
         }}
 
-        div[data-baseweb="select"] * {{
+        div[data-baseweb="select"] div {{
             color: {colors['text']} !important;
+            opacity: 1 !important;
+        }}
+
+        div[data-baseweb="select"] input {{
+            color: {colors['text']} !important;
+        }}
+
+        div[data-baseweb="select"] svg {{
+            fill: {colors['text']} !important;
+        }}
+
+        ul[role="listbox"] {{
+            background-color: {colors['input_bg']} !important;
+        }}
+
+        ul[role="listbox"] li {{
+            color: {colors['text']} !important;
+            background-color: {colors['input_bg']} !important;
         }}
 
         /* =========================

@@ -1,39 +1,119 @@
 import streamlit as st
-import plotly.io as pio
-import plotly.graph_objects as go
+import plotly.express as px
 
 
-def render_chart(dashboard, chart_key, fallback_title, metric, horizontal=False):
+def render_chart(
+    dashboard,
+    chart_key,
+    fallback_title,
+    metric,
+    chart_type="Line",
+    horizontal=False,
+):
     executive = dashboard.get("executive_charts", {})
     chart = executive.get(chart_key)
 
-    # =========================
-    # Backend chart rendering
-    # =========================
-    if chart:
-        try:
-            fig = pio.from_json(chart.get("figure", "{}"))
-            fig.update_layout(title=chart.get("title", fallback_title))
-            st.plotly_chart(fig, use_container_width=True)
-            return
-        except Exception:
-            pass
+    if not chart:
+        st.info(f"No data available for {fallback_title}")
+        return
 
-    # =========================
-    # Fallback chart
-    # =========================
-    st.info(f"Showing fallback: {fallback_title}")
+    data = chart.get("data", {})
+    family = chart.get("chart_family")
 
-    fig = go.Figure()
+    # -----------------------
+    # Time series
+    # -----------------------
+    if family == "time_series":
+        x = data["x"]
+        y = data["y"]
 
-    labels = ["A", "B", "C", "D", "E"]
-    values = [10, 20, 30, 25, 15]
+        if chart_type == "Line":
+            fig = px.line(x=x, y=y)
 
-    if horizontal:
-        fig.add_trace(go.Bar(y=labels, x=values, orientation="h"))
-    else:
-        fig.add_trace(go.Bar(x=labels, y=values))
+        elif chart_type == "Area":
+            fig = px.area(x=x, y=y)
 
-    fig.update_layout(title=fallback_title)
+        elif chart_type == "Bar":
+            fig = px.bar(x=x, y=y)
 
-    st.plotly_chart(fig, use_container_width=True)
+        elif chart_type == "Histogram":
+            fig = px.histogram(x=y)
+
+        elif chart_type == "Pie":
+            fig = px.pie(
+                names=x,
+                values=y,
+            )
+
+        fig.update_layout(title=chart["title"])
+        st.plotly_chart(fig, use_container_width=True)
+        return
+
+    # -----------------------
+    # Category charts
+    # -----------------------
+    if family == "category":
+        x = data["x"]
+        y = data["y"]
+
+        if chart_type == "Pie":
+            fig = px.pie(
+                names=x,
+                values=y,
+            )
+
+        elif horizontal:
+            fig = px.bar(
+                x=y,
+                y=x,
+                orientation="h",
+            )
+
+        elif chart_type == "Histogram":
+            fig = px.histogram(x=y)
+
+        elif chart_type == "Area":
+            fig = px.area(x=x, y=y)
+
+        elif chart_type == "Line":
+            fig = px.line(x=x, y=y)
+
+        else:
+            fig = px.bar(x=x, y=y)
+
+        fig.update_layout(title=chart["title"])
+        st.plotly_chart(fig, use_container_width=True)
+        return
+
+    # -----------------------
+    # Pie charts
+    # -----------------------
+    if family == "pie":
+        labels = data["labels"]
+        values = data["values"]
+
+        if chart_type == "Pie":
+            fig = px.pie(
+                names=labels,
+                values=values,
+            )
+        elif chart_type == "Bar":
+            fig = px.bar(
+                x=labels,
+                y=values,
+            )
+        elif chart_type == "Line":
+            fig = px.line(
+                x=labels,
+                y=values,
+            )
+        elif chart_type == "Area":
+            fig = px.area(
+                x=labels,
+                y=values,
+            )
+        else:
+            fig = px.histogram(x=values)
+
+        fig.update_layout(title=chart["title"])
+        st.plotly_chart(fig, use_container_width=True)

@@ -15,6 +15,7 @@ class ChatRequest(BaseModel):
 
 @router.post("/chat")
 def chat(req: ChatRequest):
+
     try:
         df = get_dataframe()
 
