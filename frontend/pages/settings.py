@@ -30,9 +30,6 @@ def setting_selectbox(label, options, state_key, widget_key):
 def render(dashboard=None):
     st.title("Settings")
 
-    # =========================
-    # Workspace Settings
-    # =========================
     st.subheader("Workspace Configuration")
 
     col1, col2, col3 = st.columns(3)
@@ -78,9 +75,6 @@ def render(dashboard=None):
 
     st.divider()
 
-    # =========================
-    # Feature Toggles
-    # =========================
     st.subheader("Feature Controls")
 
     col4, col5, col6 = st.columns(3)
@@ -126,9 +120,6 @@ def render(dashboard=None):
 
     st.divider()
 
-    # =========================
-    # System Info
-    # =========================
     st.subheader("System Status")
 
     st.info("All systems operational")
@@ -147,9 +138,6 @@ def render(dashboard=None):
 
     st.divider()
 
-    # =========================
-    # Module readiness (from backend)
-    # =========================
     if dashboard and dashboard.get("modules"):
         st.subheader("Module Readiness")
 

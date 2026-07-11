@@ -42,7 +42,6 @@ def monthly_revenue(df):
 
     revenue_col = revenue["column"]
 
-    # Find date column
     date_col = get_date_column(df)
 
     if date_col is None:

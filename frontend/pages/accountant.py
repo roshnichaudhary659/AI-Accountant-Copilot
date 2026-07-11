@@ -1,8 +1,84 @@
 import pandas as pd
+import numpy as np
 import streamlit as st
 
 from services.chat_service import ask_accountant
 
+def format_value(key, value):
+    print("Formatting:", key, value)    
+    """
+    Format values for display.
+    """
+
+    if isinstance(value, (np.integer, int)):
+        return f"{value:,}"
+
+    if isinstance(value, (np.floating, float)):
+
+        if any(word in key.lower() for word in [
+            "margin",
+            "ratio",
+            "%",
+            "percent",
+        ]):
+            return f"{value:,.2f}%"
+
+        if any(word in key.lower() for word in [
+            "revenue",
+            "expense",
+            "profit",
+            "income",
+            "cash",
+            "balance",
+            "sales",
+            "cost",
+            "amount",
+        ]):
+            return f"{value:,.2f}"
+
+        return f"{value:,.2f}"
+
+    return str(value)
+
+
+def render_report(report):
+
+    if not isinstance(report, dict):
+        st.write(report)
+        return
+
+    cols = st.columns(min(3, len(report)))
+
+    i = 0
+
+    for key, value in report.items():
+
+        if isinstance(value, (dict, list)):
+            continue
+
+        cols[i % 3].metric(
+            key,
+            format_value(key, value),
+        )
+
+        i += 1
+
+    for key, value in report.items():
+
+        if isinstance(value, list):
+
+            st.subheader(key)
+
+            st.dataframe(
+                pd.DataFrame(value),
+                use_container_width=True,
+            )
+
+        elif isinstance(value, dict):
+
+            st.subheader(key)
+
+            render_report(value)
 
 def render_message(message):
     role = message.get("role")
@@ -14,7 +90,6 @@ def render_message(message):
 
     with st.chat_message("assistant"):
 
-        # Charts
         if message.get("type") == "chart":
             chart = message.get("data")
 
@@ -29,7 +104,6 @@ def render_message(message):
 
             return
 
-        # Tables
         if message.get("type") == "table":
             data = message.get("data")
 
@@ -46,17 +120,14 @@ def render_message(message):
 
             return
 
-        # KPI Cards
-        if isinstance(content, dict):
-
-            cols = st.columns(len(content))
-
-            for i, (k, v) in enumerate(content.items()):
-                cols[i].metric(k, str(v))
-
+        if message.get("type") == "report":
+            render_report(message.get("data"))
             return
 
-        # Normal text
+        if isinstance(content, dict):
+            render_report(content)
+            return
+
         st.markdown(str(content))
 
 
@@ -80,7 +151,7 @@ def submit_question(question):
             question=clean_question,
         )
 
-    result = response.get("result")
+        result = response.get("result")
     response_type = response.get("type", "text")
 
     if response_type == "table":
@@ -103,6 +174,16 @@ def submit_question(question):
             }
         )
 
+    elif response_type == "report":
+        st.session_state.chat_history.append(
+            {
+                "role": "assistant",
+                "type": "report",
+                "data": result,
+                "content": "",
+            }
+        )
+
     else:
         st.session_state.chat_history.append(
             {
@@ -111,7 +192,6 @@ def submit_question(question):
                 "content": result,
             }
         )
-
 
 def render(dashboard=None):
 

@@ -11,9 +11,7 @@ def render(dashboard=None):
         st.warning("Upload a dataset first.")
         return
 
-    # =========================
-    # Load dashboard data
-    # =========================
+   
     if dashboard:
         st.session_state.dashboard = dashboard
 
@@ -25,9 +23,6 @@ def render(dashboard=None):
 
     st.subheader("Interactive Financial Visuals")
 
-    # =========================
-    # Chart selector
-    # =========================
     chart_type = st.selectbox(
         "Select Visualization Type",
         ["Line", "Bar", "Pie", "Area", "Histogram"],
@@ -35,9 +30,6 @@ def render(dashboard=None):
 
     st.caption(f"Current view: {chart_type}")
 
-    # =========================
-    # Revenue Trend
-    # =========================
     st.subheader("Revenue Trend")
 
     render_chart(
@@ -48,9 +40,6 @@ def render(dashboard=None):
         chart_type=chart_type,
     )
 
-    # =========================
-    # Profit Trend
-    # =========================
     st.subheader("Profit Trend")
 
     render_chart(
@@ -61,9 +50,7 @@ def render(dashboard=None):
         chart_type=chart_type,
     )
 
-    # =========================
-    # Cash Flow Trend
-    # =========================
+
     st.subheader("Cash Flow Trend")
 
     render_chart(
@@ -74,9 +61,6 @@ def render(dashboard=None):
         chart_type=chart_type,  
     )
 
-    # =========================
-    # Expense Breakdown
-    # =========================
     st.subheader("Expense Breakdown")
 
     render_chart(
@@ -87,9 +71,7 @@ def render(dashboard=None):
         chart_type=chart_type,
     )
 
-    # =========================
-    # Horizontal analytics
-    # =========================
+
     col1, col2, col3 = st.columns(3)
 
     with col1:

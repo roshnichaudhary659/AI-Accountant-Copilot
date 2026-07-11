@@ -149,14 +149,12 @@ def find_best_column(df, keywords):
     if not numeric_cols:
         return None
 
-    # 1. Exact keyword match
     for col in numeric_cols:
         name = col.lower()
 
         if any(keyword in name for keyword in keywords):
             return col
 
-    # 2. Generic accounting names
     generic = [
         "amount",
         "value",
@@ -173,7 +171,6 @@ def find_best_column(df, keywords):
         if any(word in name for word in generic):
             return col
 
-    # 3. Fallback: largest numeric column
     return numeric_cols[0]
 
 

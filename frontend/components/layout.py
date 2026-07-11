@@ -24,13 +24,11 @@ def render_sidebar():
 
     st.session_state.page = st.sidebar.radio("Navigation", pages)
 
-    # Theme selector
+
     selected_theme = st.sidebar.selectbox(
         "Theme",
         ["Dark", "Light"],
-        #index=0 if st.session_state.get("theme", "Dark") == "Dark" else 1,
         key="theme_selector",
-        #label_visibility="collapsed",
     )
 
     if selected_theme != st.session_state.get("theme","Dark"):

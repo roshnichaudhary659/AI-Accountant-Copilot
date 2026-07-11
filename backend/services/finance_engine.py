@@ -42,42 +42,42 @@ from services.reports.cfo_report import generate_cfo_report
 
 
 CALCULATORS = {
-    # Revenue
+
     "total_revenue": total_revenue,
     "monthly_revenue": monthly_revenue,
 
-    # Expense
+
     "total_expense": total_expense,
     "monthly_expense": monthly_expense,
 
-    # Profit
+    
     "net_profit": net_profit,
     "monthly_profit": monthly_profit,
 
-    # Financial Statements
+
     "profit_loss": profit_loss_statement,
     "trial_balance": trial_balance,
     "balance_sheet": balance_sheet,
     "cash_flow": cash_flow_statement,
 
-    # Audit
+    
     "audit_summary": audit_summary,
     "suspicious_transactions": suspicious_transactions,
     "weekend_transactions": weekend_transactions,
     "missing_descriptions": missing_descriptions,
 
-    # KPIs
+    
     "kpis": financial_kpis,
     "variance": variance_analysis,
 
-    # Risk
+    
     "fraud_score": fraud_score,
     "high_value_transactions": high_value_transactions,
     "duplicate_payments": duplicate_payments,
     "unusual_transactions": unusual_transactions,
     "risk_summary": risk_summary,
 
-    # Reports
+    
     "cfo_report": generate_cfo_report,
 }
 

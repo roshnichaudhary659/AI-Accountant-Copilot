@@ -3,12 +3,14 @@ import pandas as pd
 from services.analytics.revenue import (
     total_revenue,
     monthly_revenue,
+
 )
 
 from services.analytics.expense import (
     total_expense,
     monthly_expense,
 )
+
 def net_profit(df):
     revenue = total_revenue(df)
     expense = total_expense(df)
@@ -16,17 +18,34 @@ def net_profit(df):
     if revenue is None or expense is None:
         return None
 
+    revenue_value = revenue["value"]
+    expense_value = expense["value"]
+    profit = revenue_value - expense_value
+
+    if revenue_value != 0:
+        profit_margin = (profit / revenue_value) * 100
+        expense_ratio = (expense_value / revenue_value) * 100
+    else:
+        profit_margin = 0
+        expense_ratio = 0
+
     return {
-        "revenue": revenue["value"],
-        "expense": expense["value"],
-        "profit": revenue["value"] - expense["value"],
+        "Revenue": revenue_value,
+        "Expense": expense_value,
+        "Net Profit": profit,
+        "Gross Margin (%)": round(profit_margin, 2),
+        "Expense Ratio (%)": round(expense_ratio, 2),
+        "Profit Status": (
+            "Profit"
+            if profit > 0
+            else "Loss"
+            if profit < 0
+            else "Break-even"
+        ),
     }
 
 
 def monthly_profit(df):
-    from services.analytics.revenue import monthly_revenue
-    from services.analytics.expense import monthly_expense
-
     revenue = monthly_revenue(df)
     expense = monthly_expense(df)
 

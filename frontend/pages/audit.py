@@ -23,9 +23,7 @@ def render():
     reconciliation = audit.get("reconciliation", [])
     duplicates = audit.get("duplicate_sample", [])
 
-    # =========================
-    # KPI Summary
-    # =========================
+    
     st.subheader("Audit Summary")
 
     cols = st.columns(3)
@@ -36,9 +34,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Audit Findings
-    # =========================
+   
     st.subheader("Audit Findings")
 
     if findings:
@@ -48,9 +44,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Reconciliation Section
-    # =========================
+  
     st.subheader("Reconciliation Check")
 
     if reconciliation:
@@ -63,9 +57,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Risk Indicators
-    # =========================
+  
     st.subheader("Risk Indicators")
 
     if risks:
@@ -75,9 +67,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Duplicate Detection
-    # =========================
+  
     st.subheader("Duplicate Transactions Sample")
 
     if duplicates:

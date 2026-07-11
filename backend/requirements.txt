@@ -8,3 +8,4 @@ langchain
 langchain-community
 plotly
 langchain-ollama
+pypdf>=5.0.0

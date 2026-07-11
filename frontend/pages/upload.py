@@ -14,9 +14,6 @@ def render():
         type=["csv", "xlsx", "xls", "pdf", "txt", "tsv"],
     )
 
-    # =========================
-    # Clear dataset
-    # =========================
     if st.session_state.get("file_id") and st.button("Clear Data Source"):
         for key in [
             "file_id",
@@ -32,24 +29,20 @@ def render():
 
         st.rerun()
 
-    # =========================
-    # Upload handler
-    # =========================
+
     if file is not None:
         if st.session_state.get("file_name") != file.name:
             with st.spinner("Uploading and analyzing file..."):
                 result = upload_file_to_backend(file)
 
-            # Check if upload was successful
             if result.get("file_id") is None:
                 st.error(result.get("summary", "Upload failed. Please try again."))
             else:
-                # store session state
+              
                 st.session_state.file_id = result.get("file_id")
                 st.session_state.file_name = file.name
                 st.session_state.upload_summary = result.get("result", {})
 
-                # reset downstream modules
                 st.session_state.dashboard = None
                 st.session_state.cleaning_profile = None
                 st.session_state.accounting_analytics = None
@@ -61,9 +54,7 @@ def render():
 
                 st.rerun()
 
-    # =========================
-    # Upload summary
-    # =========================
+  
     if st.session_state.get("upload_summary"):
         summary = st.session_state.upload_summary
 
@@ -78,9 +69,7 @@ def render():
 
         st.write(summary.get("summary", ""))
 
-        # =========================
-        # Preview data
-        # =========================
+      
         preview = summary.get("preview", [])
 
         if preview:

@@ -1,9 +1,5 @@
 from typing import Any, Dict, List, Optional
 
-
-# =========================
-# Safe dictionary access
-# =========================
 def safe_get(data: Dict, *keys, default=None):
     """
     Try multiple keys in a dict safely.
@@ -14,10 +10,6 @@ def safe_get(data: Dict, *keys, default=None):
             return data[key]
     return default
 
-
-# =========================
-# Extract list safely
-# =========================
 def safe_list(data: Dict, key: str) -> List:
     if not isinstance(data, dict):
         return []
@@ -25,9 +17,6 @@ def safe_list(data: Dict, key: str) -> List:
     return value if isinstance(value, list) else []
 
 
-# =========================
-# Format currency
-# =========================
 def format_currency(value: Any, symbol: str = "$") -> str:
     try:
         return f"{symbol}{float(value):,.2f}"
@@ -35,9 +24,6 @@ def format_currency(value: Any, symbol: str = "$") -> str:
         return f"{symbol}0.00"
 
 
-# =========================
-# Format large numbers (K, M, B)
-# =========================
 def format_compact_number(value: Any) -> str:
     try:
         value = float(value)
@@ -55,9 +41,6 @@ def format_compact_number(value: Any) -> str:
         return "0"
 
 
-# =========================
-# Parse Plotly JSON safely
-# =========================
 def safe_parse_plotly(json_str: str):
     """
     Prevents app crash if backend sends invalid figure JSON
@@ -69,25 +52,18 @@ def safe_parse_plotly(json_str: str):
         return None
 
 
-# =========================
-# Session state getter
-# =========================
 def get_session(key: str, default=None):
     import streamlit as st
     return st.session_state.get(key, default)
 
 
-# =========================
-# Session state setter safe
-# =========================
+
 def set_session(key: str, value: Any):
     import streamlit as st
     st.session_state[key] = value
 
 
-# =========================
-# Normalize API response
-# =========================
+
 def extract_result(response: Dict):
     """
     Standardizes backend responses:
@@ -102,9 +78,6 @@ def extract_result(response: Dict):
     return response.get("result"), response.get("type", "text")
 
 
-# =========================
-# Boolean safe parser
-# =========================
 def to_bool(value: Any) -> bool:
     if isinstance(value, bool):
         return value

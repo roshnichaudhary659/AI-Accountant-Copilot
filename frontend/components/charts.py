@@ -20,9 +20,7 @@ def render_chart(
     data = chart.get("data", {})
     family = chart.get("chart_family")
 
-    # -----------------------
-    # Time series
-    # -----------------------
+
     if family == "time_series":
         x = data["x"]
         y = data["y"]
@@ -49,9 +47,7 @@ def render_chart(
         st.plotly_chart(fig, use_container_width=True)
         return
 
-    # -----------------------
-    # Category charts
-    # -----------------------
+  
     if family == "category":
         x = data["x"]
         y = data["y"]
@@ -85,9 +81,7 @@ def render_chart(
         st.plotly_chart(fig, use_container_width=True)
         return
 
-    # -----------------------
-    # Pie charts
-    # -----------------------
+   
     if family == "pie":
         labels = data["labels"]
         values = data["values"]

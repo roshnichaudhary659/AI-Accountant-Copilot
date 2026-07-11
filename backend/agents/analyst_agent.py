@@ -1,8 +1,5 @@
 import json
 import traceback
-from unittest import result
-
-import pandas as pd
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 
@@ -11,7 +8,9 @@ from agents.tool_router import detect_tool
 from services.context_builder import build_context_text
 from services.finance_engine import run_calculation
 from services.utils.dataset_utils import dataset_summary
-
+from services.charts.revenue_chart import revenue_chart
+from services.charts.expense_chart import expense_chart
+from services.charts.profit_chart import profit_chart
 
 
 llm = ChatOllama(
@@ -156,6 +155,42 @@ def ask_agent(metadata, question: str, df, file_name: str = "uploaded file"):
             ),
         }
     
+    # if tool == "monthly_revenue":
+    #     return {
+    #         "type": "chart",
+    #         "result": revenue_chart(df),
+    #     }
+
+    # if tool == "monthly_revenue":
+    #     print(">>> MONTHLY REVENUE CHART <<<")
+    #     print(revenue_chart(df))
+    #     return {
+    #         "type": "chart",
+    #         "result": revenue_chart(df),
+    #     }
+    
+    if tool == "monthly_revenue":
+        print("========== MONTHLY REVENUE ==========")
+        chart = revenue_chart(df)
+        print(chart)
+
+        return {
+            "type": "chart",
+            "result": chart,
+        }
+
+    if tool == "monthly_expense":
+        return {
+            "type": "chart",
+            "result": expense_chart(df),
+        }
+
+    if tool == "monthly_profit":
+        return {
+            "type": "chart",
+            "result": profit_chart(df),
+        }
+        
     calculation_tools = {
             "total_revenue",
             "total_expense",
@@ -208,17 +243,25 @@ def ask_agent(metadata, question: str, df, file_name: str = "uploaded file"):
                 "type": "table",
                 "result": result,
             }
-
-        if tool == "profit_loss":
+        
+        if tool in {
+            "audit_summary",
+            "risk_summary",
+            "fraud_score",
+            "kpis",
+            "variance",
+            "cfo_report",
+            "profit_loss",
+        }:
             return {
-                "type": "text",
+                "type": "report",
                 "result": result,
             }
 
         response = llm.invoke(
             build_finance_prompt(
                 question,
-                json.dumps(result, indent=2),
+                json.dumps(result, indent=2, default=str),
             )
         )
 

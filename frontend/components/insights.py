@@ -40,7 +40,6 @@ def ai_insights_panel(dashboard):
     recommendations = dashboard.get("recommendations", [])
     forecast = dashboard.get("forecast", {})
 
-    # ---- Derived categories ----
     anomalies = [
         r.get("finding", "")
         for r in risks
@@ -62,7 +61,6 @@ def ai_insights_panel(dashboard):
         "Forecast requires a reliable date series.",
     )
 
-    # ---- Panel UI ----
     panel_start(
         "AI Insights",
         "Findings · anomalies · opportunities · risks · forecast alerts",
@@ -99,5 +97,4 @@ def ai_insights_panel(dashboard):
         "insight-item insight-alert",
     )
 
-    # close panel (from ui.py if you created it)
     st.markdown("</div>", unsafe_allow_html=True)

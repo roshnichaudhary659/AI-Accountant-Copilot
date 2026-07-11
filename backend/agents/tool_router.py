@@ -1,14 +1,6 @@
 import re
 
 TOOLS = {
-
-    "audit_summary": [
-        "audit summary",
-        "generate audit summary",
-        "audit report",
-        "audit findings",
-    ],
-
     "suspicious_transactions": [
         "suspicious transactions",
         "show suspicious transactions",
@@ -53,6 +45,21 @@ TOOLS = {
         "tell me about the data",
     ],
 
+    "monthly_revenue": [
+        "show monthly revenue",
+        "monthly revenue",
+        "monthly sales",
+        "monthly income",
+        "revenue by month",
+        "sales by month",
+        "revenue trend",
+        "sales trend",
+        "plot monthly revenue",
+        "visualize monthly revenue",
+        "monthly revenue chart",
+        "revenue chart",
+    ],
+
     "total_revenue": [
         "revenue",
         "sales",
@@ -65,6 +72,18 @@ TOOLS = {
         "money earned",
         "total amount earned",
         "business income",
+    ],
+
+    "monthly_expense": [
+        "show monthly expenses",
+        "monthly expense",
+        "monthly expenses",
+        "expense by month",
+        "expenses by month",
+        "expense trend",
+        "plot monthly expenses",
+        "visualize monthly expenses",
+        "monthly expense chart",
     ],
 
     "total_expense": [
@@ -80,6 +99,16 @@ TOOLS = {
         "expenditure",
     ],
 
+    "monthly_profit": [
+        "show monthly profit",
+        "monthly profit",
+        "profit by month",
+        "monthly profit chart",
+        "profit trend",
+        "plot monthly profit",
+        "visualize monthly profit",
+    ],
+
     "net_profit": [
         "profit",
         "net profit",
@@ -89,6 +118,7 @@ TOOLS = {
         "overall profit",
         "bottom line",
     ],
+
 
     "forecast": [
         "forecast",
@@ -214,13 +244,18 @@ TOOLS = {
 }
 
 def detect_tool(question: str):
+    q = question.lower().strip()
 
-    q = question.lower()
+    matches = []
 
     for tool, keywords in TOOLS.items():
-        for word in keywords:
-            if re.search(rf"\b{re.escape(word)}\b", q):
-                return tool
+        for keyword in keywords:
+            if re.search(rf"\b{re.escape(keyword.lower())}\b", q):
+                matches.append((len(keyword), tool))
 
-    return None
+    if not matches:
+        return None
 
+    matches.sort(reverse=True)
+
+    return matches[0][1]

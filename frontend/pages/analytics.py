@@ -21,9 +21,7 @@ def render():
     analyses = analytics.get("analyses", {})
     insights = analytics.get("insights", [])
 
-    # =========================
-    # KPI Section
-    # =========================
+    
     st.subheader("Key Accounting KPIs")
 
     if kpis:
@@ -35,9 +33,6 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Analysis Section
-    # =========================
     st.subheader("Financial Analysis Modules")
 
     if analyses:
@@ -56,7 +51,7 @@ def render():
         if rows:
             st.dataframe(pd.DataFrame(rows), use_container_width=True)
 
-        # Budget vs Actual (special case)
+      
         if "budget_vs_actual" in analyses:
             st.markdown("### Budget vs Actual")
             st.json(analyses["budget_vs_actual"])
@@ -65,9 +60,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # AI Insights Section
-    # =========================
+
     st.subheader("AI Accounting Insights")
 
     if insights:
@@ -85,9 +78,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Ratio Analysis Section
-    # =========================
+
     st.subheader("Ratio Analysis")
 
     ratio_keys = [

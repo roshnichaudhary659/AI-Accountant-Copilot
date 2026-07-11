@@ -13,23 +13,19 @@ def audit_summary(df):
     zero_transactions = 0
     future_transactions = 0
 
-    # Duplicate GL IDs
     if "GLID" in df.columns:
         duplicate_glid = int(df["GLID"].duplicated().sum())
 
-    # Missing descriptions
     if "Description" in df.columns:
         missing_description = int(
             df["Description"].isna().sum()
         )
 
-    # Missing account numbers
     if "AccountNumber" in df.columns:
         missing_account = int(
             df["AccountNumber"].isna().sum()
         )
 
-    # Zero-value entries
     if {"Debit", "Credit"}.issubset(df.columns):
 
         debit = pd.to_numeric(
@@ -46,7 +42,6 @@ def audit_summary(df):
             ((debit == 0) & (credit == 0)).sum()
         )
 
-    # Future dated transactions
     if "TxnDate" in df.columns:
 
         dates = pd.to_datetime(

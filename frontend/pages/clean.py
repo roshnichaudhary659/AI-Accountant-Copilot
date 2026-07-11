@@ -10,9 +10,6 @@ from services.cleaning_service import (
 def render():
     st.title("Analyze & Clean Data")
 
-    # =========================
-    # Load profile
-    # =========================
     if not st.session_state.get("cleaning_profile"):
         if st.session_state.file_id:
             profile = fetch_cleaning_profile(st.session_state.file_id)
@@ -25,9 +22,7 @@ def render():
 
     current = profile.get("current", {}).get("statistics", {})
 
-    # =========================
-    # KPI Metrics
-    # =========================
+    
     st.subheader("Data Quality Overview")
 
     cols = st.columns(5)
@@ -40,9 +35,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Issues Table
-    # =========================
+  
     st.subheader("Detected Data Issues")
 
     issues = profile.get("current", {}).get("issues", [])
@@ -54,9 +47,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Cleaning Actions
-    # =========================
+   
     st.subheader("One-Click Data Cleaning")
 
     col1, col2, col3 = st.columns(3)
@@ -109,9 +100,6 @@ def render():
         st.session_state.cleaning_profile = fetch_cleaning_profile(st.session_state.file_id)
         st.rerun()
 
-    # =========================
-    # Download cleaned data
-    # =========================
     st.subheader("Export Cleaned Dataset")
 
     download_url = (
@@ -123,9 +111,7 @@ def render():
 
     st.divider()
 
-    # =========================
-    # Preview tables
-    # =========================
+
     col_left, col_right = st.columns(2)
 
     with col_left:
