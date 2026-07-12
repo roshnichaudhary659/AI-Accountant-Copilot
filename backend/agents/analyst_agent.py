@@ -11,7 +11,7 @@ from services.utils.dataset_utils import dataset_summary
 from services.charts.revenue_chart import revenue_chart
 from services.charts.expense_chart import expense_chart
 from services.charts.profit_chart import profit_chart
-
+from services.forecasting.revenue import revenue_forecast
 
 llm = ChatOllama(
     model=MODEL_NAME,
@@ -155,20 +155,6 @@ def ask_agent(metadata, question: str, df, file_name: str = "uploaded file"):
             ),
         }
     
-    # if tool == "monthly_revenue":
-    #     return {
-    #         "type": "chart",
-    #         "result": revenue_chart(df),
-    #     }
-
-    # if tool == "monthly_revenue":
-    #     print(">>> MONTHLY REVENUE CHART <<<")
-    #     print(revenue_chart(df))
-    #     return {
-    #         "type": "chart",
-    #         "result": revenue_chart(df),
-    #     }
-    
     if tool == "monthly_revenue":
         print("========== MONTHLY REVENUE ==========")
         chart = revenue_chart(df)
@@ -190,7 +176,12 @@ def ask_agent(metadata, question: str, df, file_name: str = "uploaded file"):
             "type": "chart",
             "result": profit_chart(df),
         }
-        
+    if tool == "revenue_forecast":
+        return {
+            "type": "chart",
+            "result": revenue_forecast(df),
+        }
+            
     calculation_tools = {
             "total_revenue",
             "total_expense",

@@ -11,13 +11,11 @@ def generate_cfo_report(df):
     if revenue is None or expense is None or profit is None:
         return None
 
-    margin = 0
-    if revenue["value"] != 0:
-        margin = (profit["profit"] / revenue["value"]) * 100
-
     return {
-        "Total Revenue": round(revenue["value"], 2),
-        "Total Expense": round(expense["value"], 2),
+        "Total Revenue": round(profit["revenue"], 2),
+        "Total Expense": round(profit["expense"], 2),
         "Net Profit": round(profit["profit"], 2),
-        "Profit Margin (%)": round(margin, 2),
+        "Profit Margin (%)": round(profit["profit_margin"], 2),
+        "Expense Ratio (%)": round(profit["expense_ratio"], 2),
+        "Status": profit["status"],
     }

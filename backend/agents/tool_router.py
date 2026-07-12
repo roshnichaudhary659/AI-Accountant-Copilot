@@ -120,15 +120,14 @@ TOOLS = {
     ],
 
 
-    "forecast": [
-        "forecast",
-        "prediction",
-        "predict",
-        "future",
-        "projection",
-        "next month",
-        "future sales",
+    "revenue_forecast": [
+        "forecast revenue",
+        "revenue forecast",
+        "predict revenue",
         "future revenue",
+        "revenue prediction",
+        "forecast sales",
+        "sales forecast",
     ],
 
     "top_customers": [
@@ -240,6 +239,42 @@ TOOLS = {
     "variance": [
         "variance",
         "variance analysis",
+    ],
+
+    "cfo_report": [
+        "cfo report",
+        "generate cfo report",
+        "executive report",
+        "financial summary",
+        "management report",
+        "executive summary",
+        "business summary",
+        "company summary",
+    ],
+
+    "expense_forecast": [
+        "forecast expense",
+        "forecast expenses",
+        "expense forecast",
+        "expenses forecast",
+        "predict expenses",
+        "future expenses",
+    ],
+
+    "profit_forecast": [
+        "forecast profit",
+        "profit forecast",
+        "predict profit",
+        "future profit",
+        "profit prediction",
+    ],
+
+    "cashflow_forecast": [
+        "cash flow forecast",
+        "cashflow forecast",
+        "forecast cash flow",
+        "predict cash flow",
+        "future cash flow",
     ],
 }
 

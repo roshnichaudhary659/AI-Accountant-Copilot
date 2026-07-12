@@ -30,12 +30,12 @@ def net_profit(df):
         expense_ratio = 0
 
     return {
-        "Revenue": revenue_value,
-        "Expense": expense_value,
-        "Net Profit": profit,
-        "Gross Margin (%)": round(profit_margin, 2),
-        "Expense Ratio (%)": round(expense_ratio, 2),
-        "Profit Status": (
+        "revenue": revenue_value,
+        "expense": expense_value,
+        "profit": profit,
+        "profit_margin": round(profit_margin, 2),
+        "expense_ratio": round(expense_ratio, 2),
+        "status": (
             "Profit"
             if profit > 0
             else "Loss"
